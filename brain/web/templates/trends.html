@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Topic Trends & Breakthroughs · Research Brain{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <h1>Topic Trends & Breakthrough Radar</h1>
+    <div class="mute small">Query any AI/ML or cross-domain topic to pull the latest findings, citations, open-source code, and breakthroughs across arXiv, OpenAlex & your library.</div>
+  </div>
+</div>
+
+<div class="box box-highlight">
+  <form method="get" action="/trends" class="row">
+    <input class="grow" type="text" name="q" value="{{ q }}" placeholder="Query any topic (e.g. 'reasoning models', 'rubber formulation ML', 'KV cache', 'agent memory')..." required>
+    <select name="source" style="width:150px">
+      <option value="all" {% if source == 'all' %}selected{% endif %}>All Sources</option>
+      <option value="arxiv" {% if source == 'arxiv' %}selected{% endif %}>arXiv Only</option>
+      <option value="openalex" {% if source == 'openalex' %}selected{% endif %}>OpenAlex (All Tech)</option>
+      <option value="local" {% if source == 'local' %}selected{% endif %}>Local Library Only</option>
+    </select>
+    <select name="days" style="width:140px">
+      <option value="30" {% if days == 30 %}selected{% endif %}>Last 30 days</option>
+      <option value="90" {% if days == 90 %}selected{% endif %}>Last 90 days</option>
+      <option value="180" {% if days == 180 %}selected{% endif %}>Last 6 months</option>
+      <option value="365" {% if days == 365 %}selected{% endif %}>Last 1 year</option>
+    </select>
+    <button class="btn pri">Explore Trends</button>
+  </form>
+  <div class="chip-row">
+    <span class="small mute" style="align-self:center">Try:</span>
+    {% for s in suggestions %}
+      <a class="chip" href="/trends?q={{ s|urlencode }}">{{ s }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if data.errors %}
+<div class="box small" style="border-color:var(--warn)">
+  <b>Partial source warning:</b> {{ data.errors|join(' · ') }}
+</div>
+{% endif %}
+
+{% if q %}
+<div class="bento-stats">
+  <div class="stat-box">
+    <div class="stat-label">Papers Found</div>
+    <div class="stat-val">{{ data.stats.total or 0 }}</div>
+    <div class="stat-sub">Deduplicated across sources</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Breakthrough Signals</div>
+    <div class="stat-val">{{ data.stats.breakthroughs or 0 }}</div>
+    <div class="stat-sub">High upvotes / cites / code+SOTA</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">With Open Code</div>
+    <div class="stat-val">{{ data.stats.with_code or 0 }}</div>
+    <div class="stat-sub">Reproducible implementations</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Synthesize Topic</div>
+    <form method="post" action="/prompt/trends" style="margin-top:8px">
+      <input type="hidden" name="q" value="{{ q }}">
+      <input type="hidden" name="source" value="{{ source }}">
+      <input type="hidden" name="days" value="{{ days }}">
+      <button class="btn pri sm" style="width:100%" {% if not data['items'] %}disabled{% endif %}>Generate Trends Digest ($0)</button>
+    </form>
+  </div>
+</div>
+
+{% if data.themes %}
+<div class="box">
+  <div class="row" style="justify-content:space-between">
+    <b>Emerging Sub-Topics & Recurring Terms in “{{ q }}”</b>
+    <span class="small mute">Click any term to pivot your query</span>
+  </div>
+  <div class="chip-row">
+    {% for term, cnt in data.themes %}
+      <a class="chip" href="/trends?q={{ (q + ' ' + term)|urlencode }}">{{ term }} <span class="mute">({{ cnt }})</span></a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<h2>Latest Findings & Breakthroughs</h2>
+{% if not data['items'] %}
+  <div class="box mute">No matching papers returned. Try broader keywords or increase the time window.</div>
+{% else %}
+<div class="box-grid">
+  {% for p in data['items'] %}
+  <div class="box {% if p.is_breakthrough %}box-highlight{% endif %}">
+    <div class="row" style="align-items:flex-start">
+      <span class="score-box">{{ '%.2f'|format(p.trend_score) }}</span>
+      <div class="grow">
+        <h3><a href="/paper/{{ p.id }}">{{ p.title }}</a></h3>
+        <div class="row" style="margin-top:6px;gap:6px">
+          <span class="badge">{{ p.source }}</span>
+          {% if p.published %}<span class="badge">{{ p.published }}</span>{% endif %}
+          {% if p.is_breakthrough %}<span class="badge badge-ok">Breakthrough Signal</span>{% endif %}
+          {% if p.hf_upvotes %}<span class="badge badge-warn">{{ p.hf_upvotes }} HF</span>{% endif %}
+          {% if p.citations %}<span class="badge badge-acc">{{ p.citations }} cites</span>{% endif %}
+          {% if p.code_repo %}<span class="badge badge-ok">Code</span>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if p.finding %}
+    <div class="inset-box small">
+      <b>Key finding:</b> {{ p.finding }}
+    </div>
+    {% endif %}
+
+    {% if p.signals %}
+    <div class="small mute" style="margin-top:8px">{{ p.signals|join(' · ') }}</div>
+    {% endif %}
+
+    <div class="box-footer">
+      <a class="btn pri sm" href="/prompt/deep/{{ p.id }}">Deep-dive Prompt</a>
+      <a class="btn sm" href="/paper/{{ p.id }}">Details</a>
+      {% if p.url %}<a class="btn sm" href="{{ p.url }}" target="_blank">Source</a>{% endif %}
+      {% if p.code_repo %}<a class="btn sm" href="{{ p.code_repo }}" target="_blank">Code</a>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

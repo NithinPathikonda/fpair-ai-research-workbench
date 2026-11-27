@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Today · Research Brain{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <h1>Research Command Center</h1>
+    <div class="mute small">First-principles mastery & synthesis-to-product workspace · Last fetch: {{ last_fetch }}</div>
+  </div>
+  <div class="row">
+    <a class="btn" href="/roadmap">Beginner Roadmap ({{ rm.overall_pct }}%)</a>
+    <a class="btn" href="/trends">Explore Topic Trends</a>
+    <form method="post" action="/fetch" style="margin:0">
+      <button class="btn pri" {% if state.fetching %}disabled{% endif %}>
+        {% if state.fetching %}Fetching…{% else %}Fetch Latest Papers{% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+
+{% if state.fetching or state.log %}
+<div class="box small mute" id="log">{{ state.log|join(' · ') }}</div>
+{% endif %}
+{% if state.fetching %}<script>setTimeout(()=>location.reload(),4000)</script>{% endif %}
+
+<div class="bento-stats">
+  <div class="stat-box">
+    <div class="stat-label">Papers Indexed</div>
+    <div class="stat-val">{{ n_papers }}</div>
+    <div class="stat-sub">arXiv · OpenAlex · DOIs · PDFs</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Deep-Dived</div>
+    <div class="stat-val">{{ n_notes }}</div>
+    <div class="stat-sub">First-principles notes in library</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Roadmap Mastery</div>
+    <div class="stat-val">{{ rm.overall_pct }}%</div>
+    <div class="stat-sub">{{ rm.mastered }}/{{ rm.total }} concepts mastered · <a href="/roadmap">Open roadmap</a></div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Reviews Due</div>
+    <div class="stat-val">{{ due_count }}</div>
+    <div class="stat-sub">{% if due_count %}<a href="/tutor">Answer before new reading</a>{% else %}All caught up{% endif %}</div>
+  </div>
+</div>
+
+{% if due %}
+<div class="box box-highlight">
+  <div class="row">
+    <div class="grow">
+      <b>Recall Check Due ({{ due_count }})</b>
+      <div class="small mute">Active recall locks in concepts before you read new papers.</div>
+    </div>
+    <a class="btn pri" href="/tutor">Review Now</a>
+  </div>
+  <div class="inset-box small">
+    {% for i, r in due %}
+      <div style="margin:4px 0"><span class="badge badge-acc">{{ r.concept }}</span> {{ r.question }}</div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<form class="box row" method="post" action="/add">
+  <input class="grow" type="text" name="ref" placeholder="Add any paper: arXiv ID/URL, DOI (e.g. 10.1038/...), or local .pdf path">
+  <button class="btn pri">Add Paper</button>
+</form>
+
+<h2>Must Know Today</h2>
+{% if not top %}
+  <div class="box mute">No ranked papers yet. Click <b>Fetch Latest Papers</b> above or query any topic in <a href="/trends">Trends</a>.</div>
+{% else %}
+<div class="box-grid">
+  {% for p in top %}
+  <div class="box">
+    <div class="row" style="align-items:flex-start">
+      <span class="score-box">{{ '%.2f'|format(p.score) }}</span>
+      <div class="grow">
+        <h3><a href="/paper/{{ p.id }}">{{ p.title }}</a></h3>
+        <div class="row" style="margin-top:6px;gap:6px">
+          <span class="badge">{{ p.source }}</span>
+          {% if p.published %}<span class="badge">{{ p.published }}</span>{% endif %}
+          {% if p.hf_upvotes %}<span class="badge badge-warn">{{ p.hf_upvotes }} HF upvotes</span>{% endif %}
+          {% if p.citations %}<span class="badge badge-ok">{{ p.citations }} cites</span>{% endif %}
+          {% if p.code_repo %}<span class="badge badge-acc">Open Code</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="inset-box small mute"><b>Why ranked:</b> {{ p.reasons or 'matched ranking profile' }}</div>
+    <div class="small" style="margin-top:10px">{{ (p.abstract or '')[:320] }}{% if (p.abstract or '')|length > 320 %}…{% endif %}</div>
+    <div class="box-footer">
+      <a class="btn pri sm" href="/prompt/deep/{{ p.id }}">Deep-dive Prompt</a>
+      <a class="btn sm" href="{{ p.url }}" target="_blank">Source</a>
+      {% if p.code_repo %}<a class="btn sm" href="{{ p.code_repo }}" target="_blank">Code</a>{% endif %}
+      <form method="post" action="/status/{{ p.id }}" style="margin:0"><input type="hidden" name="status" value="skim"><button class="btn sm">Skimmed</button></form>
+      <form method="post" action="/status/{{ p.id }}" style="margin:0"><input type="hidden" name="status" value="skip"><button class="btn sm">Skip</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if skim %}
+<h2>Worth a Skim</h2>
+<div class="box-grid-3">
+  {% for p in skim %}
+  <div class="box">
+    <div class="row" style="align-items:flex-start">
+      <span class="score-box">{{ '%.2f'|format(p.score) }}</span>
+      <div class="grow">
+        <div style="font-weight:600;font-size:14px"><a href="/paper/{{ p.id }}">{{ p.title }}</a></div>
+        <div class="small mute" style="margin-top:4px">{{ p.reasons or p.source }}</div>
+      </div>
+    </div>
+    <div class="box-footer">
+      <a class="btn sm" href="/paper/{{ p.id }}">Inspect</a>
+      <form method="post" action="/status/{{ p.id }}" style="margin:0"><input type="hidden" name="status" value="skip"><button class="btn sm">Skip</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

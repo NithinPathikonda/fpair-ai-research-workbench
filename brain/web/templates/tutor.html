@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Tutor · Research Brain{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <h1>Active Recall & Feynman Tutor</h1>
+    <div class="mute small">Test your understanding without looking. Real top-1% mastery is built through recall and teach-backs.</div>
+  </div>
+  <a class="btn" href="/roadmap">View Full Roadmap</a>
+</div>
+
+<h2>Due Today ({{ due_now|length }})</h2>
+{% if due_now %}
+<div class="box-grid">
+  {% for i, r in due_now %}
+  <div class="box box-highlight">
+    <div class="row">
+      <span class="badge badge-acc">{{ r.concept }}</span>
+      <span class="badge">Step {{ r.step }}</span>
+    </div>
+    <div style="font-weight:600;margin-top:10px">{{ r.question }}</div>
+    <details class="inset-box small">
+      <summary style="cursor:pointer;font-weight:600">Answer in your head first, then reveal</summary>
+      <div class="mute" style="margin-top:8px">{{ r.answer or '(no stored answer)' }}</div>
+    </details>
+    <div class="box-footer">
+      {% for g in ['again','good','easy'] %}
+        <form method="post" action="/review/{{ i }}" style="margin:0">
+          <input type="hidden" name="grade" value="{{ g }}">
+          <button class="btn sm{% if g=='good' %} pri{% endif %}">{{ g|capitalize }}</button>
+        </form>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+  <div class="box mute">Nothing due right now. Upcoming queued questions: {{ upcoming|length }}.</div>
+{% endif %}
+
+<h2>Feynman Teach-Back Test</h2>
+<form class="box" method="post" action="/prompt/grade">
+  <div class="small mute" style="margin-bottom:8px">Pick any concept from the roadmap or a paper and explain it in plain English + one equation/example.</div>
+  <input type="text" name="concept" placeholder="Concept name, e.g. 'Bayesian optimization' or 'KV cache'" required>
+  <textarea name="teachback" placeholder="Explain it in ~5 sentences to a smart engineer: core idea, why it works, one numeric example or equation, and where it breaks." style="margin-top:10px" required></textarea>
+  <button class="btn pri" style="margin-top:10px">Build Honest Grading Prompt ($0)</button>
+</form>
+
+<h2>Concept Mastery Map</h2>
+<div class="box-grid-3">
+  {% for r in mastery %}
+  <div class="box">
+    <div class="row">
+      <b class="grow">{{ r.concept }}</b>
+      <span class="badge L{{ r.level }}">L{{ r.level }}</span>
+    </div>
+    <div class="progress-track" style="margin:8px 0">
+      <div class="progress-fill" style="width:{{ (r.level / 4 * 100)|int }}%"></div>
+    </div>
+    <div class="small mute">{{ r.evidence or 'Not practiced yet' }}</div>
+    {% if r.touched %}<div class="small mute" style="margin-top:4px">Last: {{ r.touched }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+{% if upcoming %}
+<h2>Upcoming Reviews</h2>
+<div class="box">
+  {% for r in upcoming %}
+    <div class="small" style="padding:6px 0;border-bottom:1px solid var(--line)">
+      <span class="badge">{{ r.due }}</span> <span class="badge badge-acc">{{ r.concept }}</span> {{ r.question }}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Research Brain{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236366f1'/><text x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='14' fill='white'>FP</text></svg>">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark">FP</span>
+      <span>Research Brain</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/" class="{% if active == 'today' %}on{% endif %}">Today</a>
+      <a href="/roadmap" class="{% if active == 'roadmap' %}on{% endif %}">Roadmap</a>
+      <a href="/trends" class="{% if active == 'trends' %}on{% endif %}">Trends</a>
+      <a href="/synth" class="{% if active == 'synth' %}on{% endif %}">Synthesize</a>
+      <a href="/tutor" class="{% if active == 'tutor' %}on{% endif %}">
+        Tutor{% if due_count %} <span class="badge badge-acc">{{ due_count }}</span>{% endif %}
+      </a>
+      <a href="/ideas" class="{% if active == 'ideas' %}on{% endif %}">Ideas</a>
+      <a href="/graph" class="{% if active == 'graph' %}on{% endif %}">Graph</a>
+    </nav>
+    <form class="nav-search" action="/search">
+      <input type="search" name="q" placeholder="Search notes & papers…">
+    </form>
+  </div>
+</header>
+<main>{% block body %}{% endblock %}</main>
+<script>
+function copyText(id, btn) {
+  const t = document.getElementById(id);
+  navigator.clipboard.writeText(t.value).then(() => {
+    const o = btn.textContent;
+    btn.textContent = 'Copied ✓';
+    setTimeout(() => btn.textContent = o, 1500);
+  });
+}
+function downloadText(id, name) {
+  const b = new Blob([document.getElementById(id).value], {type: 'text/markdown'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = name;
+  a.click();
+}
+</script>
+</body>
+</html>

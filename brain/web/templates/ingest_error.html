@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Format Check · Research Brain{% endblock %}
+{% block body %}
+<div class="box" style="border-color:var(--bad)">
+  <h1>Almost: fix the YAML format</h1>
+  <b>Problems found:</b>
+  <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+  <div class="small mute">Nothing was saved. Fix the text below (or tell the model: <i>"Re-output with valid YAML front matter exactly as specified"</i>) and save again.</div>
+</div>
+<form class="box" method="post" action="/ingest">
+  <textarea name="answer" style="min-height:400px">{{ answer }}</textarea>
+  <button class="btn pri" style="margin-top:10px">Save to Brain</button>
+</form>
+{% endblock %}

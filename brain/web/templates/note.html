@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Note · Research Brain{% endblock %}
+{% block body %}
+<div class="mute small mono" style="margin-bottom:8px">{{ path }}</div>
+{% if fm.idea %}
+<div class="box box-highlight small">
+  <b>Product Idea: {{ fm.idea.name }}</b> ·
+  <span class="badge verdict-{{ (fm.idea.verdict|string).upper() }}">{{ (fm.idea.verdict|string).upper() }}</span> ·
+  Cheapest test: {{ fm.idea.cheapest_test }}
+</div>
+{% endif %}
+{% if fm.concepts %}
+<div class="chip-row" style="margin-bottom:12px">
+  {% for c in fm.concepts %}<span class="badge badge-acc">{{ c }}</span>{% endfor %}
+</div>
+{% endif %}
+<div class="box note">{{ html|safe }}</div>
+{% endblock %}

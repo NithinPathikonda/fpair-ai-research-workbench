@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Synthesize · Research Brain{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <h1>Cross-Paper Synthesis Engine</h1>
+    <div class="mute small">Select 2–4 papers to combine mechanisms ("1 + 1 = 10") and generate a Knowledge / Tech / Money product digest.</div>
+  </div>
+</div>
+
+<form method="post" action="/prompt/synth">
+  <div class="box box-highlight">
+    <label class="small" style="font-weight:600;display:block;margin-bottom:6px">Synthesis Title or Product Hypothesis</label>
+    <div class="row">
+      <input class="grow" type="text" name="title" placeholder="e.g. 'Bayesian Optimization + ML Force Fields for Rubber Formulation'">
+      <button class="btn pri">Build Synthesis Prompt</button>
+    </div>
+  </div>
+
+  <div class="box-grid">
+    <div class="box">
+      <h3 style="margin-bottom:10px">Studied Papers (Full Notes)</h3>
+      {% for p in noted %}
+        <label class="inset-box small row" style="cursor:pointer;margin-top:8px">
+          <input type="checkbox" name="ids" value="{{ p.id }}" style="width:auto">
+          <span class="grow"><b>{{ p.title }}</b></span>
+          <span class="badge badge-ok">studied</span>
+        </label>
+      {% else %}
+        <div class="small mute">No deep-dived papers yet. Start from <a href="/">Today</a> or <a href="/trends">Trends</a>.</div>
+      {% endfor %}
+    </div>
+
+    <div class="box">
+      <h3 style="margin-bottom:10px">Top Ranked Candidates (Abstracts)</h3>
+      {% for p in recent %}
+        <label class="inset-box small row" style="cursor:pointer;margin-top:8px">
+          <input type="checkbox" name="ids" value="{{ p.id }}" style="width:auto">
+          <span class="grow">{{ p.title }}</span>
+          <span class="badge">{{ p.source }}</span>
+        </label>
+      {% endfor %}
+    </div>
+  </div>
+</form>
+
+{% if syns %}
+<h2>Saved Syntheses</h2>
+<div class="box-grid-3">
+  {% for s in syns %}
+  <div class="box">
+    <div class="row">
+      <h3 class="grow"><a href="/note?path={{ s.path }}">{{ s.title }}</a></h3>
+      {% if s.verdict %}<span class="badge verdict-{{ s.verdict|upper }}">{{ s.verdict|upper }}</span>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

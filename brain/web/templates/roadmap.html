@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Foundational Roadmap · Research Brain{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <h1>Beginner → Top 1% Paper Reading Roadmap</h1>
+    <div class="mute small">Master the building blocks in order so any research paper's equations, ablations, and product tradeoffs make total sense.</div>
+  </div>
+  <a class="btn" href="/tutor">Open Tutor & Feynman Grading</a>
+</div>
+
+<div class="bento-stats">
+  <div class="stat-box">
+    <div class="stat-label">Overall Mastery</div>
+    <div class="stat-val">{{ rm.overall_pct }}%</div>
+    <div class="progress-track" style="margin-top:8px"><div class="progress-fill" style="width:{{ rm.overall_pct }}%"></div></div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Concepts Mastered</div>
+    <div class="stat-val">{{ rm.mastered }} / {{ rm.total }}</div>
+    <div class="stat-sub">Reached target depth</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">In Progress</div>
+    <div class="stat-val">{{ rm.started }}</div>
+    <div class="stat-sub">Concepts at L1+</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">How Levels Work</div>
+    <div class="stat-sub" style="margin-top:6px">
+      <span class="L0"><b>L0</b> unseen</span> · <span class="L1"><b>L1</b> recognize</span> ·
+      <span class="L2"><b>L2</b> explain</span> · <span class="L3"><b>L3</b> derive/code</span> ·
+      <span class="L4"><b>L4</b> apply</span>
+    </div>
+  </div>
+</div>
+
+{% for stage in rm.stages %}
+<div class="box" style="margin-top:20px">
+  <div class="row" style="margin-bottom:10px">
+    <div class="grow">
+      <h2 style="margin:0">{{ stage.title }}</h2>
+      <div class="small mute">{{ stage.subtitle }}</div>
+      <div class="small" style="margin-top:4px"><b>Milestone:</b> {{ stage.goal }}</div>
+    </div>
+    <div style="min-width:160px;text-align:right">
+      <div class="small" style="font-weight:700">{{ stage.pct }}% complete</div>
+      <div class="progress-track" style="margin-top:6px"><div class="progress-fill" style="width:{{ stage.pct }}%"></div></div>
+    </div>
+  </div>
+
+  <div class="box-grid-3" style="margin-top:14px">
+    {% for n in stage.nodes %}
+    <div class="box" style="background:var(--surface-2);box-shadow:none">
+      <div class="row" style="align-items:flex-start">
+        <h3 class="grow">{{ n.concept }}</h3>
+        {% if n.status == 'mastered' %}
+          <span class="badge badge-ok">L{{ n.level }} Mastered</span>
+        {% elif n.status == 'learning' %}
+          <span class="badge badge-acc">L{{ n.level }} / L{{ n.target_level }}</span>
+        {% elif n.status == 'ready' %}
+          <span class="badge badge-warn">Ready to Learn</span>
+        {% else %}
+          <span class="badge">Locked (Prereqs)</span>
+        {% endif %}
+      </div>
+
+      <div class="progress-track" style="margin:10px 0 8px">
+        <div class="progress-fill" style="width:{{ (n.level / 4 * 100)|int }}%"></div>
+      </div>
+
+      <div class="small"><b>Why for papers:</b> {{ n.why_papers }}</div>
+      <div class="inset-box small mute"><b>Intuition:</b> {{ n.intuition }}</div>
+
+      {% if n.prereqs %}
+      <div class="small mute" style="margin-top:8px">
+        <b>Prerequisites:</b> {{ n.prereqs|join(', ') }}
+      </div>
+      {% endif %}
+
+      <div class="box-footer">
+        <a class="btn pri sm" href="/prompt/learn/{{ n.slug }}">Learn Prompt ($0)</a>
+        <a class="btn sm" href="/trends?q={{ n.search_query|urlencode }}">Trend Papers</a>
+        <form method="post" action="/roadmap/level" class="row" style="margin:0 0 0 auto;gap:4px">
+          <input type="hidden" name="concept" value="{{ n.concept }}">
+          <select name="level" onchange="this.form.submit()" style="width:auto;padding:4px 8px;font-size:12px" title="Set your mastery level">
+            {% for lvl in [0,1,2,3,4] %}
+              <option value="{{ lvl }}" {% if n.level == lvl %}selected{% endif %}>L{{ lvl }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}
