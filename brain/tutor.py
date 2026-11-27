@@ -128,10 +128,15 @@ def add_reviews(items: list[dict], concept_default: str = "general") -> int:
     return n
 
 
-def grade_review(index: int, grade: str) -> None:
-    """grade: again | good | easy. Index refers to the sorted due list."""
+def grade_review(index: int, grade: str, question: str | None = None) -> bool:
+    """grade: again | good | easy. Index refers to the sorted due list; when `question` is given it wins,
+    so a stale page (queue changed in another tab / after an ingest) never grades the wrong card."""
     due, done = read_reviews()
     due.sort(key=lambda r: r["due"])
+    if question is not None:
+        index = next((i for i, r in enumerate(due) if _key(r["question"]) == _key(question)), -1)
+    if not 0 <= index < len(due):
+        return False
     r = due[index]
     step = {"again": 0, "good": r["step"] + 1, "easy": r["step"] + 2}[grade]
     step = min(step, len(LADDER) - 1)
@@ -139,6 +144,7 @@ def grade_review(index: int, grade: str) -> None:
     r["due"] = (dt.date.today() + dt.timedelta(days=LADDER[step])).isoformat()
     done.append(f"- [x] {today()} | {r['concept']} | {r['question']} | {grade}")
     write_reviews(due, done)
+    return True
 
 
 def due_today() -> list[tuple[int, dict]]:

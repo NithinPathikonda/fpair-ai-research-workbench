@@ -51,7 +51,13 @@ def main(argv=None) -> None:
             sys.exit(1)
     elif args.cmd == "serve":
         import uvicorn
-        uvicorn.run("brain.web.app:app", host="127.0.0.1", port=args.port)
+        from brain.config import ROOT
+        base = f"http://127.0.0.1:{args.port}"
+        print(f"\n  React UI   {base}/app  (or {base}/)")
+        if not (ROOT / "frontend" / "dist" / "index.html").exists():
+            print("\n  (React UI not built yet: run `cd frontend && npm install && npm run build`)")
+        print()
+        uvicorn.run("brain.web.app:app", host="127.0.0.1", port=args.port, log_level="warning")
 
 
 def _print_today(con) -> None:

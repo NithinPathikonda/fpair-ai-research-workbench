@@ -25,6 +25,21 @@ STOP = {
     "neural", "network", "networks", "paper", "study", "analysis", "system", "systems",
     "results", "show", "propose", "proposed", "present", "demonstrate", "performance",
     "data", "training", "over", "under", "high", "large", "deep", "new", "novel",
+    # generic English / academic filler that otherwise tops the "recurring terms" chips
+    "which", "both", "their", "there", "these", "those", "while", "where", "when", "than", "then", "them", "they",
+    "have", "has", "had", "been", "being", "were", "was", "are", "also", "such", "other", "more", "most", "many",
+    "much", "some", "each", "between", "across", "through", "within", "without", "during", "about", "after",
+    "before", "among", "against", "provides", "provide", "provided", "problem", "problems", "framework",
+    "information", "methods", "approaches", "existing", "however", "further", "often", "while", "well", "can",
+    "may", "will", "would", "could", "should", "does", "doing", "make", "makes", "made", "use", "used", "uses",
+    "enable", "enables", "enabling", "achieve", "achieves", "achieved", "improve", "improves", "improved",
+    "improving", "introduce", "introduces", "introduced", "develop", "developed", "design", "designed",
+    "evaluate", "evaluated", "evaluation", "experiments", "experimental", "extensive", "significant",
+    "significantly", "effective", "effectively", "efficient", "efficiently", "recent", "recently", "task",
+    "tasks", "work", "works", "key", "first", "second", "different", "various", "several", "multiple",
+    "single", "general", "specific", "robust", "state-of-the-art", "outperforms", "outperform", "compared",
+    "compare", "baseline", "baselines", "benchmark", "benchmarks", "our", "its", "one", "two", "three",
+    "like", "e.g", "i.e", "etc", "yet", "still", "only", "even", "just", "whether", "what", "why", "how",
 }
 
 SUGGESTED_TOPICS = [

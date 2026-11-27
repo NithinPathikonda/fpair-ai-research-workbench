@@ -83,7 +83,10 @@ def index_all(con) -> dict:
         for c in concept_list(fm):
             add_concept(c)
             con.execute("INSERT OR IGNORE INTO paper_concept VALUES(?,?)", (node, c.lower()))
-    for p in list(TUTOR.glob("*.md")) + list(ROOT.joinpath("products").rglob("*.md")):
-        con.execute("INSERT INTO notes_fts VALUES(?,?,?)", (str(p.relative_to(ROOT)), p.stem, p.read_text()))
+    # lessons/teach-backs live in tutor/ subfolders: index them so they feed search + future prompts
+    for p in sorted(TUTOR.rglob("*.md")) + sorted(ROOT.joinpath("products").rglob("*.md")):
+        fm, body = split_front_matter(p.read_text())
+        title = str(fm.get("title") or fm.get("concept") or p.stem)
+        con.execute("INSERT INTO notes_fts VALUES(?,?,?)", (str(p.relative_to(ROOT)), title, body))
     con.commit()
     return {"notes": n_notes}
