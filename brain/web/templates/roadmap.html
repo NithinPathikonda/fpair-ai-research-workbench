@@ -4,7 +4,7 @@
 <div class="page-head">
   <div>
     <h1>Beginner → Top 1% Paper Reading Roadmap</h1>
-    <div class="mute small">Master the building blocks in order so any research paper's equations, ablations, and product tradeoffs make total sense.</div>
+    <div class="mute small">Master the building blocks with handpicked video masterclasses, visual blogs, and first-principles lessons so any research paper's math and ablations make sense.</div>
   </div>
   <a class="btn" href="/tutor">Open Tutor & Feynman Grading</a>
 </div>
@@ -71,6 +71,24 @@
 
       <div class="small"><b>Why for papers:</b> {{ n.why_papers }}</div>
       <div class="inset-box small mute"><b>Intuition:</b> {{ n.intuition }}</div>
+
+      <!-- Video & Blog Resource Links for Beginners -->
+      <div style="margin-top:10px;display:flex;flex-direction:column;gap:5px">
+        {% if n.video %}
+        <a class="small row" href="{{ n.video.url }}" target="_blank" style="color:var(--text);text-decoration:none;background:var(--surface);padding:5px 8px;border-radius:7px;border:1px solid var(--line)">
+          <span style="color:#ef4444">▶</span>
+          <span class="grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>Video:</b> {{ n.video.title }}</span>
+          <span class="mute" style="font-size:11px">{{ n.video.channel }}</span>
+        </a>
+        {% endif %}
+        {% if n.blog %}
+        <a class="small row" href="{{ n.blog.url }}" target="_blank" style="color:var(--text);text-decoration:none;background:var(--surface);padding:5px 8px;border-radius:7px;border:1px solid var(--line)">
+          <span style="color:var(--acc)">📖</span>
+          <span class="grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>Blog:</b> {{ n.blog.title }}</span>
+          <span class="mute" style="font-size:11px">{{ n.blog.author }}</span>
+        </a>
+        {% endif %}
+      </div>
 
       {% if n.prereqs %}
       <div class="small mute" style="margin-top:8px">
