@@ -1,0 +1,35 @@
+# Research Brain config. Everything here uses FREE public APIs only.
+arxiv:
+  categories: [cs.LG, cs.CL, cs.AI, cs.CV, cs.RO, cs.IR, cs.MA, stat.ML]
+  max_results: 200          # newest submissions pulled per fetch
+hf_daily: true              # Hugging Face daily papers = community "hotness" signal
+semantic_scholar: true      # citation counts (keyless, rate-limited; failures are ignored)
+openalex:                   # cross-domain / all-tech papers (journals, not just arXiv)
+  days_back: 30
+  per_query: 10
+  queries:
+    - machine learning materials discovery
+    - polymer machine learning
+    - rubber compound formulation optimization
+    - bayesian optimization experimental design
+    - machine learning manufacturing defect detection
+    - physics-informed neural network engineering
+
+# What you care about. Ranking matches papers against this + tutor/learner_profile.md.
+interests: |
+  large language models reasoning agents tool use planning reinforcement learning from feedback
+  efficient inference quantization distillation long context retrieval augmented generation evals benchmarks
+  multimodal vision language models world models robotics diffusion transformers mixture of experts
+  scaling laws data curation synthetic data alignment interpretability
+  bayesian optimization surrogate models small data active learning physics-informed machine learning
+  materials polymers rubber manufacturing quality inspection industrial ai products deployment cost latency
+
+ranking:
+  top_k: 5                  # "must know" today
+  skim_k: 15                # "worth a skim"
+  recent_days: 4            # candidates = un-triaged papers fetched within this window
+  weights: {relevance: 0.45, momentum: 0.30, novelty: 0.15, gap: 0.10}
+
+prompts:
+  max_chars_per_part: 90000 # split very long prompts into numbered parts for pasting
+  max_paper_chars: 150000   # cap on extracted paper text included in a deep-dive prompt

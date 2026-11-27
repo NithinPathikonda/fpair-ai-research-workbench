@@ -1,0 +1,19 @@
+[project]
+name = "research-brain"
+version = "0.1.0"
+description = "Personal first-principles AI research tutor: fetch, rank, synthesize, remember. $0, no LLM API."
+requires-python = ">=3.12"
+dependencies = ["fastapi", "uvicorn", "jinja2", "httpx", "pyyaml", "markdown", "python-multipart", "pymupdf"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+brain = "brain.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["brain*"]
