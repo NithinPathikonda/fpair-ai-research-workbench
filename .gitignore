@@ -1,0 +1,14 @@
+fpair-env/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+brain.db
+sources/raw/*
+!sources/raw/inbox/
+sources/raw/inbox/*
+!sources/raw/.gitkeep
+.DS_Store
+
