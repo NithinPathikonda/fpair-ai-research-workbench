@@ -14,6 +14,23 @@ A personalized, multi-source research workbench focused solely on **AI & ML**—
 
 ---
 
+## Running the app
+
+```bash
+fpair-env/bin/brain serve              # then open http://127.0.0.1:8000/app
+```
+
+The **React UI** (`/app`) lives in `frontend/` (React 19, TypeScript, Vite, Redux Toolkit + RTK Query, Mantine). Build it once, and again after editing it:
+
+```bash
+cd frontend && npm install && npm run build      # -> frontend/dist, served by FastAPI at /app
+npm run dev                                      # optional: hot reload on :5173 (proxies /api to :8000)
+```
+
+A simpler server-rendered UI stays available at `/` as a fallback. Neither calls an LLM: the app builds prompts, you run them in Gemini, and paste the answer back.
+
+---
+
 ## Workspace Structure
 
 ```text
