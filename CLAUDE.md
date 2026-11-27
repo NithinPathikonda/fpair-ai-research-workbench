@@ -19,6 +19,7 @@ The user's goal is **twofold**:
 ### Multi-Source Ingestion (Never Limit to One Source)
 Research inputs may come from **any source**:
 - Preprint servers: **arXiv** (prefer `.tex` source when available for lossless math/appendices)
+- Curated top-tier AI newsletters & digests: **DAIR.AI Papers of the Week** (`https://github.com/dair-ai/AI-Papers-of-the-Week`), Hugging Face Daily
 - Cross-domain aggregators: **OpenAlex**, **Semantic Scholar**, **Crossref / DOI**
 - Domain databases & industry docs: **PubMed**, **IEEE / ACM / ACS / Elsevier**, **Google Patents**, technical datasheets, company engineering blogs, and **local PDFs** in `sources/raw/`
 

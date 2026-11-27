@@ -68,6 +68,21 @@ def test_arxiv_parse():
     assert p["code_repo"] == "https://github.com/x/bo-llm"
 
 
+def test_dair_ai_parse():
+    from brain.fetchers import dair_ai
+    sample_table = """## Top AI Papers of the Week (November 16 - November 22) - 2026
+| **Paper**  | **Links** |
+| ------------- | ------------- |
+| 1) **Self-Improvement Memory** - Harness optimization is studied. | [Paper](https://academy.dair.ai/papers/self-improvement-2611.18856), [Tweet](https://x.com/omarsar0/status/1) |
+"""
+    # Test parser regex logic
+    matches = list(dair_ai.ROW_RE.finditer(sample_table))
+    assert len(matches) == 1
+    assert matches[0].group(1) == "Self-Improvement Memory"
+    aid = dair_ai.ARXIV_RE.search(matches[0].group(3)).group(1)
+    assert aid == "2611.18856"
+
+
 def test_ingest_roundtrip(ws):
     root, con = ws
     res = ingest_answer.ingest(con, ANSWER)

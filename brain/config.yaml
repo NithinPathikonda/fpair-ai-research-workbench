@@ -3,6 +3,7 @@ arxiv:
   categories: [cs.LG, cs.CL, cs.AI, cs.CV, cs.RO, cs.IR, cs.MA, stat.ML]
   max_results: 200          # newest submissions pulled per fetch
 hf_daily: true              # Hugging Face daily papers = community "hotness" signal
+dair_ai: true               # DAIR.AI Papers of the Week curated weekly digest
 semantic_scholar: true      # citation counts (keyless, rate-limited; failures are ignored)
 openalex:                   # cross-domain / all-tech papers (journals, not just arXiv)
   days_back: 30

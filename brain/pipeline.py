@@ -6,7 +6,7 @@ import re
 
 from brain import config, db, notes, rank
 from brain.config import INBOX, RAW, safe_id
-from brain.fetchers import arxiv, crossref, hf_daily, local_pdf, openalex, semantic_scholar
+from brain.fetchers import arxiv, crossref, dair_ai, hf_daily, local_pdf, openalex, semantic_scholar
 
 
 def _save_raw(meta: dict, text: str | None = None, kind: str = "") -> None:
@@ -37,6 +37,15 @@ def fetch_all(con, log=print) -> dict:
             log(f"hf daily: {len(hf)}")
         except Exception as e:
             log(f"hf daily failed: {e}")
+    if cfg.get("dair_ai"):
+        try:
+            dair = dair_ai.fetch_year(max_weeks=4)
+            for p in dair:
+                db.upsert_paper(con, p)
+            stats["dair_ai"] = len(dair)
+            log(f"dair_ai weekly: {len(dair)}")
+        except Exception as e:
+            log(f"dair_ai failed: {e}")
     oa = cfg.get("openalex") or {}
     n = 0
     for q in oa.get("queries", []):

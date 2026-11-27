@@ -7,6 +7,7 @@ Papers in this lab can come from **any research database, industry journal, pate
 | Source | Best For | Primary Identifier |
 | :--- | :--- | :--- |
 | **arXiv** | Core AI/ML preprints (includes lossless `.tex` source) | `arXiv ID` / URL |
+| **DAIR.AI Weekly** | Pre-vetted, highest-impact weekly AI breakthroughs (`dair-ai/AI-Papers-of-the-Week`) | arXiv ID / weekly markdown tables |
 | **OpenAlex** | Cross-domain academic coverage across 250M+ works (materials, chem, engineering, ML) | OpenAlex ID / DOI |
 | **Semantic Scholar** | Citation graphs, influential citations, cross-paper lineage | S2 ID / DOI / arXiv |
 | **Crossref / DOI** | Journal papers (IEEE, Elsevier, ACS, Rubber Chemistry & Technology, etc.) | DOI |
